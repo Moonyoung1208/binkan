@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0 user-scalable=no">
+    <title>관리자 로그인 - 달빛고운 병곡 캠핑장</title>
+
+    <link rel="stylesheet" href="../css/font.css">
+    <link rel="stylesheet" href="./css/style.css">
+
+    <!-- font awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css ">
+</head>
+
+<body>
+    <div class="login">
+        <div class="login-container">
+            <div class="login-header">
+                <i class="xi-lock-o"></i>
+                <h1>관리자 로그인</h1>
+                <p>빙기실 캠핑장 예약 관리 시스템</p>
+            </div>
+
+            <div class="login-body">
+                <div class="alert alert-error" id="alertBox"></div>
+
+                <form id="loginForm" method="post" action="login_proc.php">
+
+                    <div class="form-group">
+                        <label for="password">비밀번호</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" inputmode="numeric" pattern="\d*" autocomplete="off" placeholder="비밀번호를 입력하세요" required name="password">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="login-btn">로그인</button>
+                </form>
+
+                <div class="back-to-site">
+                    <a href="http://binggisil.com/" target="_blank">
+                        <i class="xi-arrow-left"></i>
+                        메인 사이트로 돌아가기
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

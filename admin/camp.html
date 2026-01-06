@@ -1,0 +1,168 @@
+<?php
+include_once "../config/db.php";
+
+$sql = "
+SELECT
+    z.zone_idx,
+    z.zone_name,
+    z.min_nights,
+    z.zone_status,
+    z.zone_sort,
+
+    MAX(CASE WHEN p.season_id = 0 AND p.day_type = 'weekday' THEN p.price END) AS off_weekday,
+    MAX(CASE WHEN p.season_id = 0 AND p.day_type = 'weekend' THEN p.price END) AS off_weekend,
+
+    -- 성수기
+    MAX(CASE WHEN p.season_id = 2 AND p.day_type = 'weekday' THEN p.price END) AS peak_weekday,
+    MAX(CASE WHEN p.season_id = 2 AND p.day_type = 'weekend' THEN p.price END) AS peak_weekend,
+
+    -- 극성수기
+    MAX(CASE WHEN p.season_id = 3 AND p.day_type = 'weekday' THEN p.price END) AS high_weekday,
+    MAX(CASE WHEN p.season_id = 3 AND p.day_type = 'weekend' THEN p.price END) AS high_weekend
+
+FROM camp_zone z
+LEFT JOIN camp_zone_price p
+    ON z.zone_idx = p.zone_idx
+    AND p.use_yn = 1
+
+GROUP BY z.zone_idx
+ORDER BY z.zone_sort ASC, z.zone_idx ASC;
+";
+
+$result = mysqli_query($con, $sql);
+?>
+
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사이트 관리 - 관리자</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="../css/font.css">
+    <link rel="stylesheet" href="./css/dashboard.css">
+    <link rel="stylesheet" href="./css/bookings.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css ">
+
+    <script src="./js/script.js" defer></script>
+</head>
+
+<body>
+    <!-- 모바일 토글 버튼 -->
+    <button class="mobile-toggle" id="mobileToggle">
+        <i class="fa-solid fa-bars" id="menuOpen"></i>
+        <i class="fa-solid fa-xmark" id="menuClose"></i>
+    </button>
+
+    <!-- 사이드바 오버레이 -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- 사이드바 -->
+    <?php include('nav.php') ?>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="main-content">
+        <div class="top-bar">
+            <h1>캠핑존 등록/관리</h1>
+            <div class="top-bar-actions">
+                <a href="./add_camp.html" class="btn btn-primary">캠핑존 등록</a>
+            </div>
+        </div>
+
+        <!-- 필터 및 검색 -->
+        <div class="filters-container">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label>객실 유형</label>
+                    <select id="roomFilter">
+                        <option value="">전체</option>
+                        <option value="camping-a">캠핑장 A</option>
+                        <option value="camping-b">캠핑장 B</option>
+                        <option value="pension">펜션</option>
+                        <option value="minbak">민박</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>캠핑장명</label>
+                    <select id="roomFilter">
+                        <option value="">전체</option>
+                        <option value="camping-a">캠핑장 A</option>
+                        <option value="camping-b">캠핑장 B</option>
+                        <option value="pension">펜션</option>
+                        <option value="minbak">민박</option>
+                    </select>
+                </div>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="검색어를 입력하세요">
+                <a href="#" class="btn-search">검색</a>
+            </div>
+        </div>
+
+        <!-- 캠핑장 목록 테이블 -->
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+						<th width="5%">정렬</th>
+                        <th width="15%">캠핑존명</th>
+                        <th width="10%">최소숙박</th>
+                        <th width="10%">상태</th>
+                        <th width="15%">비수기(주중/주말)</th>
+                        <th width="15%">성수기(주중/주말)</th>
+                        <th width="15%">극성수기(주중/주말)</th>
+                        <th width="15%">관리</th>
+                    </tr>
+                </thead>
+                <tbody id="bookingTableBody">
+                    <!-- 예약 내역 1 -->
+                    <?php if (mysqli_num_rows($result) > 0): ?>
+					<?php while ($row = mysqli_fetch_assoc($result)): ?>
+					<tr>
+						<td data-label="정렬"><?= (int)$row['zone_sort'] ?></td>
+                        <td data-label="캠핑존명"><?= htmlspecialchars($row['zone_name']) ?></td>
+                        <td data-label="최소숙박"><?= (int)$row['min_nights'] ?></td>
+                        <td data-label="상태">
+                            <span class="status-badge <?= $row['zone_status'] == 1 ? 'confirmed' : 'cancelled' ?>">
+                            <?= $row['zone_status'] == 1 ? '사용중' : '중지' ?></span>
+                        </td>
+                        <td data-label="비수기(주중/주말)"><?= number_format($row['off_weekday'] ?? 0) ?>
+    /
+    <?= number_format($row['off_weekend'] ?? 0) ?></td>
+                        <td data-label="성수기(주중/주말)"><?= number_format($row['peak_weekday'] ?? 0) ?>
+    /
+    <?= number_format($row['peak_weekend'] ?? 0) ?></td>
+                        <td data-label="극성수기(주중/주말)"><?= number_format($row['high_weekday'] ?? 0) ?>
+    /
+    <?= number_format($row['high_weekend'] ?? 0) ?></td>
+                        <td data-label="관리">
+                            <div class="action-btns">
+                                <a href="add_camp.html?zone_idx=<?= $row['zone_idx'] ?>" class="btn-icon btn-edit" title="수정">수정</a>
+                                <a href="#" class="btn-icon btn-delete" title="취소">취소</a>
+                            </div>
+                        </td>
+                    </tr>
+					 <?php endwhile; ?>
+					<?php else: ?>
+					<tr>
+						<td colspan="5" align="center">등록된 캠핑존이 없습니다.</td>
+					</tr>
+					<?php endif; ?>
+                    <!-- 예약 내역 2 -->
+                    
+                    
+                </tbody>
+            </table>
+
+            
+
+        </div>
+    </main>
+</body>
+
+</html>

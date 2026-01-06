@@ -1,0 +1,153 @@
+<?php
+include_once "../config/db.php";
+
+$reserve_no = $_GET['reserve_no'] ?? '';
+if ($reserve_no === '') die('예약번호 없음');
+
+$sql = "
+SELECT r.*, z.zone_name, s.site_name
+FROM reservation r
+JOIN camp_zone z ON r.zone_idx = z.zone_idx
+JOIN camp_site s ON r.site_idx = s.site_idx
+WHERE r.reserve_no = ?
+LIMIT 1
+";
+$stmt = $con->prepare($sql);
+$stmt->bind_param("s", $reserve_no);
+$stmt->execute();
+$row = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+
+if (!$row) die('예약 없음');
+?>
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>예약 정보 수정 - 관리자</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="../css/font.css">
+    <link rel="stylesheet" href="./css/dashboard.css">
+    <link rel="stylesheet" href="./css/booking-change.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <script src="./js/script.js" defer></script>
+</head>
+
+<body>
+    <!-- 모바일 토글 버튼 -->
+    <button class="mobile-toggle" id="mobileToggle">
+        <i class="fa-solid fa-bars" id="menuOpen"></i>
+        <i class="fa-solid fa-xmark" id="menuClose"></i>
+    </button>
+
+    <!-- 사이드바 오버레이 -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- 사이드바 -->
+    <?php include('nav.php') ?>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="main-content">
+        <div class="top-bar">
+            <h1>예약 정보 수정</h1>
+            <div class="top-bar-actions">
+                <a href="javascript:history.back();" class="btn btn-secondary">
+                    <i class="fa-solid fa-xmark"></i> 취소
+                </a>
+            </div>
+        </div>
+
+        <div class="change-container">
+            <form action="booking_update_process.php" method="POST" id="updateForm">
+                <input type="hidden" name="reserve_no" value="<?= $row['reserve_no'] ?>">
+
+                <div class="change-section">
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-circle-info"></i> 기본 정보 수정</h2>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>예약번호</label>
+                            <input type="text" value="<?= $row['reserve_no'] ?>" readonly class="readonly-input">
+                        </div>
+                        <div class="form-group">
+                            <label>예약 상태</label>
+                            <select name="reserve_status">
+                                <option value="1" <?=$row['reserve_status']==1?'selected':'' ?>>정상 (예약완료)</option>
+                                <option value="0" <?=$row['reserve_status']==0?'selected':'' ?>>취소</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-user"></i> 고객 정보 수정</h2>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>예약자명</label>
+                            <input type="text" name="reserve_name" value="<?= $row['reserve_name'] ?>" required>
+                        </div>
+                        <div class="form-group">
+                            <label>연락처</label>
+                            <input type="text" name="reserve_phone" value="<?= $row['reserve_phone'] ?>" required>
+                        </div>
+                        <div class="form-group">
+                            <label>이메일</label>
+                            <input type="email" name="reserve_email" value="<?= $row['reserve_email'] ?>">
+                        </div>
+                        <div class="form-group">
+                            <label>인원 (명)</label>
+                            <input type="number" name="people" value="<?= $row['people'] ?>" min="1">
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-bed"></i> 숙박 및 결제 수정</h2>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>체크인</label>
+                            <input type="date" name="checkin" value="<?= $row['checkin'] ?>" required>
+                        </div>
+                        <div class="form-group">
+                            <label>체크아웃</label>
+                            <input type="date" name="checkout" value="<?= $row['checkout'] ?>" required>
+                        </div>
+                        <div class="form-group">
+                            <label>총 결제 금액 (원)</label>
+                            <input type="number" name="total_price" value="<?= $row['total_price'] ?>">
+                        </div>
+                        <div class="form-group">
+                            <label>환불금</label>
+                            <input type="number" name="refund_amount" value="<?= $row['refund_amount'] ?>">
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="section-header">
+                        <h2><i class="fa-solid fa-clipboard"></i> 요청사항/메모 수정</h2>
+                    </div>
+                    <div class="form-group full-width">
+                        <textarea name="reserve_memo" rows="5"><?= $row['reserve_memo'] ?></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-large">
+                            <i class="fa-solid fa-check"></i> 변경사항 저장하기
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+
+</html>

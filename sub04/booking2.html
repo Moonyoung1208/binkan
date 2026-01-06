@@ -1,0 +1,251 @@
+<?php
+include_once('../gb/common.php');
+include_once('../gb/lib/outlogin.lib.php');
+include_once "../config/db.php";
+
+/* ===============================
+   이전 단계 값 유지
+================================ */
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    die('잘못된 접근입니다.');
+}
+
+/* 필수 값 최소 검증 */
+$required = ['zone_idx','site_idx','checkin','checkout','nights','people','total_price','zone_name','site_name'];
+foreach ($required as $key) {
+    if (!isset($_POST[$key]) || $_POST[$key] === '') {
+        die('필수 정보 누락: '.$key);
+    }
+}
+
+/* 화면 표시용 변수 */
+$date = $_POST['checkin'];                 // 또는 $_POST['date']를 쓰고 있으면 그걸로
+$zone_name = $_POST['zone_name'];
+$site_name = $_POST['site_name'];
+?>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Xicon -->
+    <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/xeicon@2.3.3/xeicon.min.css">
+
+    <link rel="stylesheet" href="../css/reset.css">
+    <link rel="stylesheet" href="../css/font.css">
+    <link rel="stylesheet" href="../css/header.css">
+    <link rel="stylesheet" href="../css/footer.css">
+
+    <link rel="stylesheet" href="../css/sub.css">
+    <link rel="stylesheet" href="../css/sub03/sub03.css">
+    <link rel="stylesheet" href="../css/sub04/reservation.css">
+    <link rel="stylesheet" href="../css/sub04/booking.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <title>달빛고운 병곡 캠핑장</title>
+</head>
+
+<body>
+<? include "../header.html"?>
+
+<div class="sub-main">
+  <div class="sub-main-wrap">
+    <div class="sub_contents">
+      <div class="title-text">
+        <h1>온라인 예약하기</h1>
+        <p class="pc">다양한 체험과 연계된 숙박시설, 빙기실치유마을에 오신 것을 환영합니다!</p>
+        <p class="mobile">다양한 체험과 연계된 숙박시설,<br> 빙기실치유마을에 오신 것을 환영합니다!</p>
+      </div>
+
+      <div class="sub-con">
+        <ul class="process">
+          <li>1. 예약선택</li>
+          <li>2. 자리선택</li>
+          <li class="active">3. 약관동의</li>
+          <li>4. 예약정보입력</li>
+          <li>5. 예약하기</li>
+          <li>6. 결제완료</li>
+        </ul>
+
+        <!-- ✅ 약관동의 폼 -->
+        <form id="termsForm" method="POST" action="booking3.html">
+
+          <!-- ✅ 이전 단계 값 그대로 전달 -->
+          <?php foreach ($_POST as $k => $v): ?>
+            <input type="hidden" name="<?= htmlspecialchars($k) ?>" value="<?= htmlspecialchars($v) ?>">
+          <?php endforeach; ?>
+
+          <div class="terms-container">
+            <div class="datezone-box">
+              <div class="datezone-date">
+                <span>체크인:</span>
+                <b><?= htmlspecialchars($_POST['checkin']) ?></b>
+                &nbsp;~&nbsp;
+                <span>체크아웃:</span>
+                <b><?= htmlspecialchars($_POST['checkout']) ?></b>
+              </div>
+              <div class="datezone-zone">
+                <span>캠핑존:</span>
+                <b><?= htmlspecialchars($zone_name) ?></b>
+              </div>
+              <div class="datezone-zone">
+                <span>자리:</span>
+                <b><?= htmlspecialchars($site_name) ?></b>
+              </div>
+              <div class="datezone-zone">
+                <span>인원:</span>
+                <b><?= (int)$_POST['people'] ?>명</b>
+              </div>
+              <div class="datezone-zone">
+                <span>금액:</span>
+                <b><?= number_format((int)$_POST['total_price']) ?>원</b>
+              </div>
+            </div>
+
+            <!-- 전체 동의 -->
+            <div class="terms-agree-all">
+              <label class="checkbox-wrapper">
+                <input type="checkbox" id="agreeAll" class="checkbox-input">
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-text">모든 약관에 동의합니다</span>
+              </label>
+            </div>
+
+            <div class="terms-divider"></div>
+
+            <!-- 이용약관 -->
+            <div class="terms-item">
+              <div class="terms-header">
+                <label class="checkbox-wrapper">
+                  <input type="checkbox" name="terms1" class="checkbox-input term-checkbox" required>
+                  <span class="checkbox-custom"></span>
+                  <span class="checkbox-text">[필수] 이용약관에 동의합니다</span>
+                </label>
+                <button type="button" class="toggle-btn" aria-label="이용약관 상세보기">
+                  <i class="fa-solid fa-angle-down"></i>
+                </button>
+              </div>
+              <div class="terms-content">
+                <div class="terms-text">
+                  (이용약관 내용)
+                </div>
+              </div>
+            </div>
+
+            <!-- 개인정보 수집 및 이용동의 -->
+            <div class="terms-item">
+              <div class="terms-header">
+                <label class="checkbox-wrapper">
+                  <input type="checkbox" name="terms2" class="checkbox-input term-checkbox" required>
+                  <span class="checkbox-custom"></span>
+                  <span class="checkbox-text">[필수] 개인정보 수집 및 이용에 동의합니다</span>
+                </label>
+                <button type="button" class="toggle-btn" aria-label="개인정보 수집 및 이용 상세보기">
+                  <i class="fa-solid fa-angle-down"></i>
+                </button>
+              </div>
+              <div class="terms-content">
+                <div class="terms-text">
+                  (개인정보 수집/이용 내용)
+                </div>
+              </div>
+            </div>
+
+            <!-- 선택 약관 -->
+            <div class="terms-item">
+              <div class="terms-header">
+                <label class="checkbox-wrapper">
+                  <input type="checkbox" name="terms3" class="checkbox-input optional-checkbox">
+                  <span class="checkbox-custom"></span>
+                  <span class="checkbox-text">[선택] 개인정보 제3자 제공에 동의합니다</span>
+                </label>
+                <button type="button" class="toggle-btn" aria-label="개인정보 제3자 제공 상세보기">
+                  <i class="fa-solid fa-angle-down"></i>
+                </button>
+              </div>
+              <div class="terms-content">
+                <div class="terms-text">
+                  (제3자 제공 내용)
+                </div>
+              </div>
+            </div>
+
+            <div class="terms-item">
+              <div class="terms-header">
+                <label class="checkbox-wrapper">
+                  <input type="checkbox" name="terms4" class="checkbox-input optional-checkbox">
+                  <span class="checkbox-custom"></span>
+                  <span class="checkbox-text">[선택] 마케팅 정보 수신에 동의합니다</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- ✅ 버튼: 반드시 submit -->
+          <div class="shortcut-btns">
+            <a href="./booking1.html" class="btn-prev">이전 단계</a>
+            <button type="submit" class="btn-next" id="submitBtn" disabled>다음 단계</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<? include "../quick.html"?>
+<? include "../footer.html"?>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/jquery-migrate-3.4.0.min.js"></script>
+<script src="../js/nav.js"></script>
+<script src="../js/sub.js"></script>
+
+<script>
+$(function () {
+
+  // 토글
+  $('.toggle-btn').on('click', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const $termsItem = $(this).closest('.terms-item');
+    const $termsContent = $termsItem.find('.terms-content');
+    const $icon = $(this).find('i');
+
+    // 다른 항목 닫기
+    $('.terms-content').not($termsContent).removeClass('active');
+    $('.toggle-btn i').not($icon).removeClass('fa-angle-up').addClass('fa-angle-down');
+
+    // 현재 항목 토글
+    $termsContent.toggleClass('active');
+    $icon.toggleClass('fa-angle-down fa-angle-up');
+  });
+
+  // 필수 약관 체크박스
+  const $requiredChecks = $('.term-checkbox');
+  const $submitBtn = $('#submitBtn');
+  const $agreeAll = $('#agreeAll');
+
+  function updateSubmitBtn() {
+    const ok = $requiredChecks.length === $requiredChecks.filter(':checked').length;
+    $submitBtn.prop('disabled', !ok);
+  }
+
+  $requiredChecks.on('change', updateSubmitBtn);
+
+  // 전체 동의
+  $agreeAll.on('change', function () {
+    const isChecked = $(this).is(':checked');
+    $requiredChecks.prop('checked', isChecked);
+    $('.optional-checkbox').prop('checked', isChecked);
+    updateSubmitBtn();
+  });
+
+  // 최초 1회
+  updateSubmitBtn();
+});
+</script>
+
+</body>
+</html>

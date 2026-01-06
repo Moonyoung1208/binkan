@@ -1,0 +1,131 @@
+<?php
+include_once "../config/db.php";
+
+$list = [];
+$res = mysqli_query($con, "
+    SELECT * 
+    FROM camp_holiday 
+    ORDER BY holiday_date ASC
+");
+while ($row = mysqli_fetch_assoc($res)) {
+    $list[] = $row;
+}
+?>
+
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사이트 관리 - 관리자</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="../css/font.css">
+    <link rel="stylesheet" href="./css/dashboard.css">
+    <link rel="stylesheet" href="./css/bookings.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css ">
+
+    <script src="./js/script.js" defer></script>
+</head>
+
+<body>
+    <!-- 모바일 토글 버튼 -->
+    <button class="mobile-toggle" id="mobileToggle">
+        <i class="fa-solid fa-bars" id="menuOpen"></i>
+        <i class="fa-solid fa-xmark" id="menuClose"></i>
+    </button>
+
+    <!-- 사이드바 오버레이 -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- 사이드바 -->
+    <?php include('nav.php') ?>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="main-content">
+        <div class="top-bar">
+            <h1>공휴일 관리</h1>
+            <div class="top-bar-actions">
+                <a href="./holiday_form.html" class="btn btn-primary">공휴일 추가</a>
+            </div>
+        </div>
+
+        <!-- 필터 및 검색 -->
+        <div class="filters-container">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label>객실 유형</label>
+                    <select id="roomFilter">
+                        <option value="">전체</option>
+                        <option value="camping-a">캠핑장 A</option>
+                        <option value="camping-b">캠핑장 B</option>
+                        <option value="pension">펜션</option>
+                        <option value="minbak">민박</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>캠핑장명</label>
+                    <select id="roomFilter">
+                        <option value="">전체</option>
+                        <option value="camping-a">캠핑장 A</option>
+                        <option value="camping-b">캠핑장 B</option>
+                        <option value="pension">펜션</option>
+                        <option value="minbak">민박</option>
+                    </select>
+                </div>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="검색어를 입력하세요">
+                <a href="#" class="btn-search">검색</a>
+            </div>
+        </div>
+
+        <!-- 캠핑장 목록 테이블 -->
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+						<th width="20%">날짜</th>
+                        <th width="20%">공휴일명</th>
+                        <th width="20%">대체공휴일</th>
+                        <th width="20%">사용</th>
+                        <th width="20%">관리</th>
+                        
+                    </tr>
+                </thead>
+                <tbody id="bookingTableBody">
+                    <!-- 예약 내역 1 -->
+                     <?php if ($list): foreach ($list as $h): ?>
+					<tr>
+						 <td data-label="날짜"><?= $h['holiday_date'] ?></td>
+						<td data-label="공휴일명"><?= htmlspecialchars($h['holiday_name']) ?></td>
+						<td data-label="대체공휴일"><?= $h['is_substitute'] ? 'O' : 'X' ?></td>
+						<td data-label="사용"><?= $h['use_yn'] ? '사용' : '미사용' ?></td>
+						<td data-label="관리">
+                            <div class="action-btns">
+                                <a href="holiday_form.hgtml?holiday_id=<?= $h['holiday_id'] ?>" class="btn-icon btn-edit">수정</a>
+                                <a href="holiday_delete.php?holiday_id=<?= $h['holiday_id'] ?>" class="btn-icon btn-delete"
+                                    onclick="return confirm('삭제하시겠습니까?')">삭제</a>
+                            </div>
+                        </td>
+                    </tr>
+					 <?php endforeach; else: ?>
+                <tr><td colspan="5" align="center">공휴일이 없습니다.</td></tr>
+            <?php endif; ?>
+                    <!-- 예약 내역 2 -->
+                    
+                    
+                </tbody>
+            </table>
+
+            
+
+        </div>
+    </main>
+</body>
+
+</html>

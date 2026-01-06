@@ -1,0 +1,302 @@
+<?php
+session_start();
+include_once "../config/db.php";
+
+/* ===============================
+   시즌 설정
+================================ */
+$seasons = [];
+$res = mysqli_query($con, "SELECT * FROM camp_season ORDER BY start_date ASC");
+while($row = mysqli_fetch_assoc($res)){
+    $seasons[] = $row;
+}
+
+/* ===============================
+   연박 할인
+================================ */
+$discounts = [];
+$res = mysqli_query($con, "SELECT * FROM camp_stay_discount ORDER BY nights ASC");
+while($row = mysqli_fetch_assoc($res)){
+    $discounts[] = $row;
+}
+
+/* ===============================
+   취소 환불
+================================ */
+$cancels = [];
+$res = mysqli_query($con, "SELECT * FROM camp_cancel_policy ORDER BY days_before DESC");
+while($row = mysqli_fetch_assoc($res)){
+    $cancels[] = $row;
+}
+
+$zones = [];
+$res = mysqli_query($con, "SELECT zone_idx, zone_name FROM camp_zone WHERE zone_status=1 ORDER BY zone_name ASC");
+while($row = mysqli_fetch_assoc($res)){
+    $zones[] = $row;
+}
+?>
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사이트 관리 - 관리자</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="../css/font.css">
+    <link rel="stylesheet" href="./css/dashboard.css">
+    <link rel="stylesheet" href="./css/bookings.css">
+    <link rel="stylesheet" href="./css/schedule.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css ">
+
+    <script src="./js/script.js" defer></script>
+    <style>
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group input[type="date"],
+        .form-group input[type="time"],
+        .form-group input[type="number"],
+        .form-group select,
+        .form-group textarea {
+            padding: 6px 15px;
+        }
+
+        td {
+            padding: 5px 15px !important;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-flex {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            line-height: 120%;
+        }
+
+        .form-flex input {
+            width: 70px;
+        }
+
+        .setting-group {
+            margin-bottom: 20px;
+        }
+
+        @media screen and (max-width:480px) {
+            .table-container td::before {
+                line-height: 30px;
+                text-align: center;
+            }
+
+            td {
+                padding: 2px 0px !important;
+            }
+        }
+
+
+
+    </style>
+</head>
+
+<body>
+
+    <!-- 모바일 토글 버튼 -->
+    <button class="mobile-toggle" id="mobileToggle">
+        <i class="fa-solid fa-bars" id="menuOpen"></i>
+        <i class="fa-solid fa-xmark" id="menuClose"></i>
+    </button>
+
+    <!-- 사이드바 오버레이 -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- 사이드바 -->
+    <?php include('nav.php') ?>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <h1>연박 할인 관리</h1>
+            <div class="top-bar-actions">
+                <a href="./setting.html" class="btn btn-primary">설정</a>
+            </div>
+        </div>
+        <form method="post" action="policy_save.php">
+            <section class="setting-group">
+                <h2>시즌 요금 설정</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th width="25%">시즌</th>
+                                <th width="25%">시작</th>
+                                <th width="25%">종료</th>
+                                <!--<th width="20%">요금배율</th>-->
+                                <th width="25%">사용</th>
+                            </tr>
+                        </thead>
+                        <?php foreach($seasons as $s): ?>
+                        <tbody>
+                            <tr>
+                                <td data-label="시즌">
+                                    <div class="form-group">
+                                        <input type="hidden" name="season_id[]" value="<?= $s['season_id'] ?>">
+                                        <input type="text" name="season_name[]" value="<?= $s['season_name'] ?>">
+                                    </div>
+                                </td>
+                                <td data-label="시작">
+                                    <div class="form-group">
+                                        <input type="date" name="start_date[]" value="<?= $s['start_date'] ?>">
+                                    </div>
+                                </td>
+                                <td data-label="종료">
+                                    <div class="form-group">
+                                        <input type="date" name="end_date[]" value="<?= $s['end_date'] ?>">
+                                    </div>
+                                </td>
+                                <!--<td data-label="요금배율%">
+                                    <div class="form-group">
+                                        <input type="number" step="0.1" name="price_rate[]"
+                                            value="<?= $s['price_rate'] ?>">
+                                    </div>
+                                </td>-->
+                                <td data-label="사용">
+                                    <div class="form-group">
+                                        <select name="season_use[]">
+                                            <option value="1" <?=$s['use_yn']?'selected':'' ?>>사용</option>
+                                            <option value="0" <?=!$s['use_yn']?'selected':'' ?>>미사용</option>
+                                        </select>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <?php endforeach; ?>
+                    </table>
+                </div>
+            </section>
+
+
+            <section class="setting-group">
+                <h2>연박 할인 설정</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+								<th width="15%">숙소구분</th>
+                                <th width="15%">박수</th>
+                                <th width="20%">할인방식</th>
+                                <!--<th width="20%">할인값</th>-->
+                                <th width="15%">사용</th>
+                            </tr>
+                        </thead>
+                        <?php foreach($discounts as $d): ?>
+                        <tbody>
+                            <tr>
+								<td data-label="숙소구분">
+                        <div class="form-group">
+                            <input type="hidden" name="discount_id[]" value="<?= $d['discount_id'] ?>">
+                            <select name="zone_idx[]">
+							<?php foreach($zones as $z): ?>
+							<option value="<?= $z['zone_idx'] ?>"
+							<?= $z['zone_idx']==$d['zone_idx']?'selected':'' ?>>
+							<?= $z['zone_name'] ?>
+							</option>
+							<?php endforeach; ?>
+							</select>
+                        </div>
+                    </td>
+                                <td data-label="박수">
+                                    <div class="form-group">
+                                        <input type="hidden" name="discount_id[]" value="<?= $d['discount_id'] ?>">
+                                        <input type="number" name="nights[]" value="<?= $d['nights'] ?>">
+                                    </div>
+                                </td>
+                                <td data-label="할인율">
+                                    <div class="form-group">
+                                        <select name="discount_type[]">
+                                            <option value="rate" <?=$d['discount_type']=='rate' ?'selected':'' ?>>%
+                                            </option>
+                                            <option value="amount" <?=$d['discount_type']=='amount' ?'selected':'' ?>>원
+                                            </option>
+                                        </select>
+                                    </div>
+                                </td>
+                                <td data-label="할인율">
+                                    <div class="form-group">
+                                        <input type="number" name="discount_value[]"
+                                            value="<?= $d['discount_value'] ?>">
+                                    </div>
+                                </td>
+                                <td data-label="사용">
+                                    <div class="form-group">
+                                        <select name="discount_use[]">
+                                            <option value="1" <?=$d['use_yn']?'selected':'' ?>>사용</option>
+                                            <option value="0" <?=!$d['use_yn']?'selected':'' ?>>미사용</option>
+                                        </select>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <?php endforeach; ?>
+                    </table>
+                </div>
+            </section>
+
+            <section class="setting-group">
+                <h2>취소 환불 정책</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>취소 기준</th>
+                                <th>환불률 (%)</th>
+                                <th>사용</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php foreach($cancels as $c): ?>
+                            <tr>
+                                <td data-label="취소 기준">
+                                    <div class="form-flex">
+                                        <input type="hidden" name="cancel_id[]" value="<?= $c['policy_id'] ?>">
+                                        <div class="form-group">
+                                            <input type="number" name="days_before[]" value="<?= $c['days_before'] ?>">
+                                        </div>
+                                        <span>
+                                            일 전까지 취소
+                                        </span>
+                                    </div>
+                                </td>
+                                <td data-label="환불율 (%)">
+                                    <div class="form-group">
+                                        <input type="number" name="refund_rate[]" value="<?= $c['refund_rate'] ?>">
+                                    </div>
+                                </td>
+                                <td data-label="사용">
+                                    <div class="form-group">
+                                        <select name="cancel_use[]">
+                                            <option value="1" <?=$c['use_yn']?'selected':'' ?>>사용</option>
+                                            <option value="0" <?=!$c['use_yn']?'selected':'' ?>>미사용</option>
+                                        </select>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <?php endforeach; ?>
+                    </table>
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <input type="submit" value="저장" class="btn btn-primary">
+            </div>
+        </form>
+    </main>
+
+</body>
+
+</html>

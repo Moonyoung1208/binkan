@@ -1,0 +1,156 @@
+<?php include 'auth.php'; ?>
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+<!-- head -->
+<?php include('head.php'); ?>
+
+</head>
+
+<body>
+    <!-- nav -->
+    <?php include('nav.php') ?>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="main-content">
+        <div class="top-bar">
+            <h1>빙기실 캠핑장 관리자</h1>
+            <div class="top-bar-actions">
+                <a href="./setting.html" class="btn btn-primary">설정</a>
+            </div>
+        </div>
+
+        <!-- 통계 카드 -->
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <div class="stat-card-header">
+                    <div class="stat-card-icon">
+                        <i class="fa-regular fa-calendar"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">48</div>
+                <div class="stat-card-label">이번 달 예약</div>
+                <div class="stat-card-change up">
+                </div>
+            </div>
+
+            <div class="stat-card green">
+                <div class="stat-card-header">
+                    <div class="stat-card-icon">
+                        <i class="fa-regular fa-calendar-check"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">42</div>
+                <div class="stat-card-label">확정된 예약</div>
+                <div class="stat-card-change up">
+                </div>
+            </div>
+
+            <div class="stat-card orange">
+                <div class="stat-card-header">
+                    <div class="stat-card-icon">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">6</div>
+                <div class="stat-card-label">대기중인 예약</div>
+                <div class="stat-card-change down">
+                </div>
+            </div>
+
+            <div class="stat-card red">
+                <div class="stat-card-header">
+                    <div class="stat-card-icon">
+                        <i class="fa-solid fa-ban"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">0</div>
+                <div class="stat-card-label">취소 된 예약</div>
+                <div class="stat-card-change up"></div>
+            </div>
+        </div>
+
+        <!-- 최근 예약 -->
+        <div class="recent-bookings">
+            <h3>
+                최근 예약
+                <a href="admin_bookings.html" class="view-all">전체보기 →</a>
+            </h3>
+
+            <!-- 최근 예약 1 -->
+            <div class="booking-item">
+                <div class="booking-info">
+                    <span class="booking-status confirmed">입금완료</span>
+                    <h4 class="booking-name">김예약</h4>
+                    <span class="booking-site">캠핑장 A-1</span>
+                    <p class="booking-date">2024.12.15 - 2024.12.17 (2박)</p>
+                    <p class="booking-num">010-0000-0000</p>
+                    <div class="booking-btns">
+                        <a href="#" class="btn btn-primary">입급완료</a>
+                        <a href="#" class="btn btn-cancel">예약취소</a>
+                    </div>
+                </div>
+            </div>
+            <!-- 최근 예약 2 -->
+            <div class="booking-item">
+                <div class="booking-info">
+                    <span class="booking-status confirmed">입금완료</span>
+                    <h4 class="booking-name">김예약</h4>
+                    <span class="booking-site">캠핑장 A-1</span>
+                    <p class="booking-date">2024.12.15 - 2024.12.17 (2박)</p>
+                    <p class="booking-num">010-0000-0000</p>
+                    <div class="booking-btns">
+                        <a href="#" class="btn btn-primary">입급완료</a>
+                        <a href="#" class="btn btn-cancel">예약취소</a>
+                    </div>
+                </div>
+            </div>
+            <!-- 최근 예약 3 -->
+            <div class="booking-item">
+                <div class="booking-info">
+                    <span class="booking-status pending">입금대기</span>
+                    <h4 class="booking-name">김예약</h4>
+                    <span class="booking-site">캠핑장 A-1</span>
+                    <p class="booking-date">2024.12.15 - 2024.12.17 (2박)</p>
+                    <p class="booking-num">010-0000-0000</p>
+                    <div class="booking-btns">
+                        <a href="#" class="btn btn-primary">입급완료</a>
+                        <a href="#" class="btn btn-cancel">예약취소</a>
+                    </div>
+                </div>
+            </div>
+            <!-- 최근 예약 4 -->
+            <div class="booking-item">
+                <div class="booking-info">
+                    <span class="booking-status cancelled">예약취소</span>
+                    <h4 class="booking-name">김예약</h4>
+                    <span class="booking-site">캠핑장 A-1</span>
+                    <p class="booking-date">2024.12.15 - 2024.12.17 (2박)</p>
+                    <p class="booking-num">010-0000-0000</p>
+                    <div class="booking-btns">
+                        <a href="#" class="btn btn-primary">입급완료</a>
+                        <a href="#" class="btn btn-cancel">예약취소</a>
+                    </div>
+                </div>
+            </div>
+            <!-- 최근 예약 5 -->
+            <div class="booking-item">
+                <div class="booking-info">
+                    <span class="booking-status pending">입금대기</span>
+                    <h4 class="booking-name">김예약</h4>
+                    <span class="booking-site">캠핑장 A-1</span>
+                    <p class="booking-date">2024.12.15 - 2024.12.17 (2박)</p>
+                    <p class="booking-num">010-0000-0000</p>
+                    <div class="booking-btns">
+                        <a href="#" class="btn btn-primary">입급완료</a>
+                        <a href="#" class="btn btn-cancel">예약취소</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

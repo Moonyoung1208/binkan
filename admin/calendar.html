@@ -1,0 +1,76 @@
+<?php
+include_once "../config/db.php";
+// 관리자 로그인 체크 로직 있으면 여기
+?>
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>예약 달력 - 관리자</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css ">
+
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="../css/font.css">
+    <link rel="stylesheet" href="./css/dashboard.css">
+    <link rel="stylesheet" href="./css/calendar.css">
+	<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" rel="stylesheet">
+	<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+    <script src="./js/script.js" defer></script>
+
+</head>
+
+<body>
+    <!-- 모바일 토글 버튼 -->
+    <button class="mobile-toggle" id="mobileToggle">
+        <i class="fa-solid fa-bars" id="menuOpen"></i>
+        <i class="fa-solid fa-xmark" id="menuClose"></i>
+    </button>
+
+    <!-- 사이드바 오버레이 -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- 사이드바 -->
+    <?php include('nav.php') ?>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="main-content">
+        <div class="top-bar">
+            <h1>예약 달력</h1>
+            <div class="top-bar-actions">
+                <a href="./bookings.html" class="btn btn-primary">예약 보기</a>
+            </div>
+        </div>
+
+        <div class="calendar" aria-label="월 달력">
+            <div id="calendar"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+  const calendarEl = document.getElementById('calendar');
+
+  const calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'dayGridMonth',
+    locale: 'ko',
+    height: 'auto',
+
+    events: 'booking_calendar_data.php',
+
+    eventClick: function(info) {
+      const date = info.event.startStr;
+      location.href = 'bookings.html?date=' + date;
+    }
+  });
+
+  calendar.render();
+});
+</script>
+            
+        </div>
+    </main>
+</body>
+
+</html>

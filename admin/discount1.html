@@ -1,0 +1,125 @@
+<?php
+include_once "../config/db.php";
+
+?>
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사이트 관리 - 관리자</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="../css/font.css">
+    <link rel="stylesheet" href="./css/dashboard.css">
+    <link rel="stylesheet" href="./css/bookings.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css ">
+
+    <script src="./js/script.js" defer></script>
+</head>
+
+<body>
+    <!-- 모바일 토글 버튼 -->
+    <button class="mobile-toggle" id="mobileToggle">
+        <i class="fa-solid fa-bars" id="menuOpen"></i>
+        <i class="fa-solid fa-xmark" id="menuClose"></i>
+    </button>
+
+    <!-- 사이드바 오버레이 -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- 사이드바 -->
+    <?php include('nav.php') ?>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="main-content">
+        <div class="top-bar">
+            <h1>연박 할인 관리</h1>
+            <div class="top-bar-actions">
+                <a href="./add_discount.html" class="btn btn-primary">연박 할인 등록</a>
+            </div>
+        </div>
+
+        <!-- 필터 및 검색 -->
+        <div class="filters-container">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label>객실 유형</label>
+                    <select id="roomFilter">
+                        <option value="">전체</option>
+                        <option value="camping-a">캠핑장 A</option>
+                        <option value="camping-b">캠핑장 B</option>
+                        <option value="pension">펜션</option>
+                        <option value="minbak">민박</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>캠핑장명</label>
+                    <select id="roomFilter">
+                        <option value="">전체</option>
+                        <option value="camping-a">캠핑장 A</option>
+                        <option value="camping-b">캠핑장 B</option>
+                        <option value="pension">펜션</option>
+                        <option value="minbak">민박</option>
+                    </select>
+                </div>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="검색어를 입력하세요">
+                <a href="#" class="btn-search">검색</a>
+            </div>
+        </div>
+
+        <!-- 캠핑장 목록 테이블 -->
+        <div class="table-container">
+            <h2 class="table-header">연박 할인</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th width="20%">캠핑존</th>
+                        <th width="20%">자리명</th>
+                        <th width="15%">인원</th>
+                        <th width="15%">기본요금</th>
+                        <th width="15%">정렬</th>
+                        <th width="15%">상태</th>
+                        <th width="20%">관리</th>
+                    </tr>
+                </thead>
+                <tbody id="bookingTableBody">
+                    <!-- 예약 내역 1 -->
+                    <tr>
+                        <td data-label="자리명">
+                        </td>
+                        <td data-label="자리명">
+                        </td>
+                        <td data-label="인원">
+                        </td>
+                        <td data-label="기본요금">
+                        </td>
+                        <td data-label="정렬">
+                        </td>
+                        <td data-label="상태"><span class="status-badge confirmed">
+                            </span></td>
+                        <td data-label="관리">
+                            <div class="action-btns">
+                                <a href="add_discount.html" class="btn-icon btn-edit" title="수정">수정</a>
+                                <a href="#" class="btn-icon btn-delete" title="취소">취소</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" align="center">등록된 캠핑존이 없습니다.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+
+
+        </div>
+    </main>
+</body>
+
+</html>
